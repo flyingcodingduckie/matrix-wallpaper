@@ -1,0 +1,6 @@
+{
+  "name": "Matrix Rain",
+  "description": "Real-time customizable falling digital rain visual theme with interactive touch ripples and dynamic color palettes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

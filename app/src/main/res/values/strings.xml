@@ -1,0 +1,74 @@
+<resources>
+    <string name="app_name">Matrix Rain</string>
+
+    <!-- HUD & Status -->
+    <string name="hud_brand_prefix">MATRIX</string>
+    <string name="hud_status_live">LIVE</string>
+    <string name="hud_status_paused">PAUSED</string>
+    <string name="hud_fps_format">%1$d FPS</string>
+    <string name="hud_zen_hint">Tap anywhere to show controls</string>
+
+    <!-- Content Descriptions & Actions -->
+    <string name="cd_toggle_clock">Toggle digital clock overlay</string>
+    <string name="cd_trigger_burst">Trigger rain surge burst</string>
+    <string name="cd_pause_rain">Pause digital rain</string>
+    <string name="cd_play_rain">Resume digital rain</string>
+    <string name="cd_open_controls">Open theme studio controls</string>
+    <string name="cd_close_controls">Close theme studio controls</string>
+    <string name="cd_enter_zen">Hide interface for fullscreen rain</string>
+    <string name="cd_select_theme">Select %1$s theme</string>
+    <string name="cd_reset_defaults">Reset settings to defaults</string>
+
+    <!-- Themes -->
+    <string name="theme_emerald">Emerald</string>
+    <string name="theme_cyan">Cyber Cyan</string>
+    <string name="theme_crimson">Crimson</string>
+    <string name="theme_amber">Amber CRT</string>
+    <string name="theme_ultraviolet">Ultraviolet</string>
+    <string name="theme_frost">Ghost Mono</string>
+    <string name="theme_prism">Prism</string>
+
+    <!-- Glyph Sets -->
+    <string name="glyph_matrix_mix">Matrix Mix</string>
+    <string name="glyph_katakana">Katakana</string>
+    <string name="glyph_binary">Binary</string>
+    <string name="glyph_hex">Hex</string>
+    <string name="glyph_cyber_runes">Cyber Runes</string>
+
+    <!-- Studio Tabs -->
+    <string name="studio_title">LIVE STUDIO</string>
+    <string name="tab_theme">Theme</string>
+    <string name="tab_glyphs">Glyphs</string>
+    <string name="tab_motion">Motion</string>
+    <string name="tab_fx">FX</string>
+
+    <!-- Sliders -->
+    <string name="label_speed">Fall Speed</string>
+    <string name="value_speed_format">%1$.1fx</string>
+    <string name="label_density">Stream Density</string>
+    <string name="value_percent_format">%1$d%%</string>
+    <string name="label_trail">Trail Length</string>
+    <string name="label_font_size">Glyph Size</string>
+    <string name="value_sp_format">%1$d sp</string>
+    <string name="label_glow">Phosphor Glow</string>
+    <string name="label_mutation">Flicker Rate</string>
+
+    <!-- FX Toggles -->
+    <string name="label_parallax">Depth Parallax</string>
+    <string name="desc_parallax">Background stream layer for 3D depth</string>
+    <string name="label_scanlines">CRT Scanlines</string>
+    <string name="desc_scanlines">Subtle horizontal phosphor screen lines</string>
+    <string name="label_mirror">Mirror Glyphs</string>
+    <string name="desc_mirror">Flip characters horizontally like film rain</string>
+    <string name="label_ripples">Touch Ripples</string>
+    <string name="desc_ripples">Interactive shockwaves where you touch or drag</string>
+    <string name="label_clock">Floating Clock</string>
+    <string name="desc_clock">Display real-time phosphor clock overlay</string>
+    <string name="label_fps">Show FPS</string>
+    <string name="desc_fps">Display live frame rate indicator</string>
+    <string name="label_reset">Reset Defaults</string>
+    <string name="label_burst">Surge Burst</string>
+
+    <!-- Clock -->
+    <string name="cd_matrix_canvas">Real-time falling Matrix digital rain canvas</string>
+</resources>
