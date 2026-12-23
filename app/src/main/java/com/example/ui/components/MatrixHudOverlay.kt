@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,12 +36,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
@@ -84,11 +86,14 @@ import kotlinx.coroutines.delay
 fun MatrixHudOverlay(
   config: MatrixConfig,
   isControlsOpen: Boolean,
+  isApplySheetOpen: Boolean,
+  isLiveWallpaperActive: Boolean,
   currentFps: Int,
   showZenHint: Boolean,
+  statusMessage: String?,
   onSelectPalette: (MatrixPalette) -> Unit,
   onToggleClock: () -> Unit,
-  onTriggerBurst: () -> Unit,
+  onOpenApplySheet: () -> Unit,
   onTogglePaused: () -> Unit,
   onToggleControls: () -> Unit,
   onEnterZen: () -> Unit,
@@ -189,17 +194,6 @@ fun MatrixHudOverlay(
               )
             }
             IconButton(
-              onClick = onTriggerBurst,
-              modifier = Modifier.testTag("hud_burst_button"),
-            ) {
-              Icon(
-                imageVector = Icons.Filled.Bolt,
-                contentDescription = stringResource(R.string.cd_trigger_burst),
-                tint = primary,
-                modifier = Modifier.size(21.dp),
-              )
-            }
-            IconButton(
               onClick = onTogglePaused,
               modifier = Modifier.testTag("hud_play_pause_button"),
             ) {
@@ -243,9 +237,37 @@ fun MatrixHudOverlay(
       }
     }
 
-    // Bottom Quick Theme Switcher Rail (hidden when controls sheet is expanded or in Zen mode)
+    // Ephemeral feedback toast banner
     AnimatedVisibility(
-      visible = !config.isZenMode && !isControlsOpen,
+      visible = statusMessage != null && !config.isZenMode,
+      enter = fadeIn(tween(220)) + slideInVertically(tween(240)) { -it / 2 },
+      exit = fadeOut(tween(260)),
+      modifier =
+        Modifier.align(Alignment.TopCenter)
+          .windowInsetsPadding(WindowInsets.statusBars)
+          .padding(top = 72.dp, start = 16.dp, end = 16.dp),
+    ) {
+      Surface(
+        shape = RoundedCornerShape(50),
+        color = surface.copy(alpha = 0.92f),
+        border = BorderStroke(1.dp, primary.copy(alpha = 0.65f)),
+        tonalElevation = 6.dp,
+        modifier = Modifier.testTag("status_toast_pill"),
+      ) {
+        Text(
+          text = statusMessage.orEmpty(),
+          style = MaterialTheme.typography.labelMedium,
+          color = onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+      }
+    }
+
+    // Bottom Dock: Apply Theme Pill + Quick Theme Switcher Rail
+    AnimatedVisibility(
+      visible = !config.isZenMode && !isControlsOpen && !isApplySheetOpen,
       enter = fadeIn(tween(240)) + slideInVertically(tween(280)) { it / 2 },
       exit = fadeOut(tween(160)) + slideOutVertically(tween(180)) { it / 2 },
       modifier =
@@ -253,61 +275,105 @@ fun MatrixHudOverlay(
           .windowInsetsPadding(WindowInsets.navigationBars)
           .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
-      Surface(
-        shape = RoundedCornerShape(30.dp),
-        color = surface.copy(alpha = 0.84f),
-        border = BorderStroke(1.dp, outline),
-        tonalElevation = 4.dp,
-        modifier = Modifier.widthIn(max = 560.dp),
+      Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Row(
+        val applyDesc = stringResource(R.string.cd_apply_android_theme)
+        Surface(
+          shape = RoundedCornerShape(50),
+          color = if (isLiveWallpaperActive) primary.copy(alpha = 0.20f) else primary,
+          border = if (isLiveWallpaperActive) BorderStroke(1.dp, primary.copy(alpha = 0.72f)) else null,
+          tonalElevation = 4.dp,
           modifier =
-            Modifier.horizontalScroll(rememberScrollState())
-              .padding(horizontal = 10.dp, vertical = 4.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(2.dp),
+            Modifier.heightIn(min = 48.dp)
+              .clip(RoundedCornerShape(50))
+              .testTag("hud_apply_theme_button")
+              .semantics { contentDescription = applyDesc }
+              .clickable(role = Role.Button, onClick = onOpenApplySheet),
         ) {
-          MatrixPalette.entries.forEach { palette ->
-            val selected = palette == config.palette
-            val label = stringResource(palette.labelRes)
-            val selectCd = stringResource(R.string.cd_select_theme, label)
-            Box(
-              contentAlignment = Alignment.Center,
-              modifier =
-                Modifier.size(48.dp)
-                  .clip(CircleShape)
-                  .testTag("quick_theme_${palette.id}")
-                  .semantics { contentDescription = selectCd }
-                  .clickable(role = Role.RadioButton) { onSelectPalette(palette) },
-            ) {
-              val outerModifier =
-                if (selected) {
-                  Modifier.size(32.dp)
-                    .border(
-                      width = 2.dp,
-                      color = if (palette.isPrism) Color.White else palette.primary,
-                      shape = CircleShape,
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+          ) {
+            Icon(
+              imageVector = if (isLiveWallpaperActive) Icons.Filled.CheckCircle else Icons.Filled.Wallpaper,
+              contentDescription = null,
+              tint = if (isLiveWallpaperActive) primary else Color(0xFF010803),
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+              text =
+                stringResource(
+                  if (isLiveWallpaperActive) R.string.apply_pill_active
+                  else R.string.apply_pill_cta
+                ).uppercase(Locale.US),
+              style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.2.sp),
+              color = if (isLiveWallpaperActive) primary else Color(0xFF010803),
+              maxLines = 1,
+              softWrap = false,
+            )
+          }
+        }
+
+        Surface(
+          shape = RoundedCornerShape(30.dp),
+          color = surface.copy(alpha = 0.84f),
+          border = BorderStroke(1.dp, outline),
+          tonalElevation = 4.dp,
+          modifier = Modifier.widthIn(max = 560.dp),
+        ) {
+          Row(
+            modifier =
+              Modifier.horizontalScroll(rememberScrollState())
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+          ) {
+            MatrixPalette.entries.forEach { palette ->
+              val selected = palette == config.palette
+              val label = stringResource(palette.labelRes)
+              val selectCd = stringResource(R.string.cd_select_theme, label)
+              Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                  Modifier.size(48.dp)
+                    .clip(CircleShape)
+                    .testTag("quick_theme_${palette.id}")
+                    .semantics { contentDescription = selectCd }
+                    .clickable(role = Role.RadioButton) { onSelectPalette(palette) },
+              ) {
+                val outerModifier =
+                  if (selected) {
+                    Modifier.size(32.dp)
+                      .border(
+                        width = 2.dp,
+                        color = if (palette.isPrism) Color.White else palette.primary,
+                        shape = CircleShape,
+                      )
+                      .padding(4.dp)
+                  } else {
+                    Modifier.size(20.dp)
+                  }
+                val orbBrush =
+                  if (palette.isPrism) {
+                    Brush.sweepGradient(
+                      listOf(
+                        Color(0xFFFF3B6B),
+                        Color(0xFFFFD60A),
+                        Color(0xFF00FF94),
+                        Color(0xFF00C2FF),
+                        Color(0xFFB347FF),
+                        Color(0xFFFF3B6B),
+                      )
                     )
-                    .padding(4.dp)
-                } else {
-                  Modifier.size(20.dp)
-                }
-              val orbBrush =
-                if (palette.isPrism) {
-                  Brush.sweepGradient(
-                    listOf(
-                      Color(0xFFFF3B6B),
-                      Color(0xFFFFD60A),
-                      Color(0xFF00FF94),
-                      Color(0xFF00C2FF),
-                      Color(0xFFB347FF),
-                      Color(0xFFFF3B6B),
-                    )
-                  )
-                } else {
-                  Brush.radialGradient(listOf(palette.head, palette.primary, palette.tail))
-                }
-              Box(modifier = outerModifier.clip(CircleShape).background(orbBrush))
+                  } else {
+                    Brush.radialGradient(listOf(palette.head, palette.primary, palette.tail))
+                  }
+                Box(modifier = outerModifier.clip(CircleShape).background(orbBrush))
+              }
             }
           }
         }

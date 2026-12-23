@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -101,6 +102,7 @@ fun MatrixControlsSheet(
   onToggleFps: () -> Unit,
   onTriggerBurst: () -> Unit,
   onResetDefaults: () -> Unit,
+  onOpenApplySheet: () -> Unit,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -144,6 +146,7 @@ fun MatrixControlsSheet(
           onToggleFps = onToggleFps,
           onTriggerBurst = onTriggerBurst,
           onResetDefaults = onResetDefaults,
+          onOpenApplySheet = onOpenApplySheet,
           onClose = onClose,
         )
       }
@@ -184,6 +187,7 @@ fun MatrixControlsSheet(
           onToggleFps = onToggleFps,
           onTriggerBurst = onTriggerBurst,
           onResetDefaults = onResetDefaults,
+          onOpenApplySheet = onOpenApplySheet,
           onClose = onClose,
         )
       }
@@ -212,6 +216,7 @@ private fun StudioPanelContent(
   onToggleFps: () -> Unit,
   onTriggerBurst: () -> Unit,
   onResetDefaults: () -> Unit,
+  onOpenApplySheet: () -> Unit,
   onClose: () -> Unit,
 ) {
   val primary = MaterialTheme.colorScheme.primary
@@ -245,16 +250,29 @@ private fun StudioPanelContent(
             color = primary,
           )
         }
-        IconButton(
-          onClick = onClose,
-          modifier = Modifier.testTag("studio_close_button"),
-        ) {
-          Icon(
-            imageVector = Icons.Filled.Close,
-            contentDescription = stringResource(R.string.cd_close_controls),
-            tint = onSurface.copy(alpha = 0.85f),
-            modifier = Modifier.size(20.dp),
-          )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          IconButton(
+            onClick = onOpenApplySheet,
+            modifier = Modifier.testTag("studio_apply_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Filled.Wallpaper,
+              contentDescription = stringResource(R.string.cd_apply_android_theme),
+              tint = primary,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+          IconButton(
+            onClick = onClose,
+            modifier = Modifier.testTag("studio_close_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Filled.Close,
+              contentDescription = stringResource(R.string.cd_close_controls),
+              tint = onSurface.copy(alpha = 0.85f),
+              modifier = Modifier.size(20.dp),
+            )
+          }
         }
       }
 

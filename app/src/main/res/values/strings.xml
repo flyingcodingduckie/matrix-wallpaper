@@ -71,4 +71,32 @@
 
     <!-- Clock -->
     <string name="cd_matrix_canvas">Real-time falling Matrix digital rain canvas</string>
+
+    <!-- Live Wallpaper & Android Theme -->
+    <string name="wallpaper_label">Matrix Rain</string>
+    <string name="wallpaper_description">Real-time falling digital rain with interactive touch ripples and dynamic Material You colors.</string>
+    <string name="apply_pill_cta">Apply Theme</string>
+    <string name="apply_pill_active">Theme Active</string>
+    <string name="apply_sheet_title">APPLY TO ANDROID</string>
+    <string name="apply_status_active">LIVE WALLPAPER ACTIVE</string>
+    <string name="apply_status_active_desc">Theme edits sync immediately to your Home &amp; Lock screen and update system accent colors.</string>
+    <string name="apply_status_inactive">READY TO APPLY</string>
+    <string name="apply_status_inactive_desc">Set as your live wallpaper for real-time falling rain, touch ripples, and matching Material You colors.</string>
+    <string name="apply_live_button">Set Live Wallpaper</string>
+    <string name="apply_live_reapply_button">Preview Live Wallpaper</string>
+    <string name="apply_static_title">Static Snapshot Wallpaper</string>
+    <string name="apply_static_subtitle">Battery-saver frame of your current theme and glyphs</string>
+    <string name="apply_target_home">Home</string>
+    <string name="apply_target_lock">Lock</string>
+    <string name="apply_target_both">Both</string>
+    <string name="apply_applying">Applying…</string>
+    <string name="apply_open_chooser">Open System Wallpaper Picker</string>
+    <string name="apply_note_material_you">System app icons &amp; accents update automatically via Android Wallpaper &amp; Style when supported.</string>
+    <string name="msg_snapshot_home_applied">Applied Matrix snapshot to Home screen</string>
+    <string name="msg_snapshot_lock_applied">Applied Matrix snapshot to Lock screen</string>
+    <string name="msg_snapshot_both_applied">Applied Matrix snapshot to Home &amp; Lock screen</string>
+    <string name="msg_snapshot_failed">Could not apply wallpaper on this device</string>
+    <string name="msg_picker_unavailable">Live wallpaper picker is not supported on this device</string>
+    <string name="msg_picker_fallback">Opened wallpaper chooser — select Matrix Rain</string>
+    <string name="cd_apply_android_theme">Apply Matrix Rain as Android wallpaper theme</string>
 </resources>
